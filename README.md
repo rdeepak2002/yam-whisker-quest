@@ -1,6 +1,6 @@
 # Whisker Quest for YAM
 
-A party of pixel cats travels with your workspace. Your agents write, cast spells and call for attention. Choose **Camp** to rest by the fire, **Explore** to meet a monster, or **Travel** to visit the next landscape.
+Each agent panel has a pixel cat. When the agent works, its cat fights. Switch spaces to change the landscape.
 
 ![A campfire on Frost Ridge](camp.png)
 
@@ -8,9 +8,9 @@ A party of pixel cats travels with your workspace. Your agents write, cast spell
 
 Choose **Settings → Appearance → Custom → Whisker Quest** in [YAM](https://github.com/rdeepak2002/yam). The bundled version works offline. Click **Update** to check GitHub. **Auto-update on launch** is off until you enable it. Choose IntelliJ or VS Code to pause your custom theme. Select Custom to bring it back.
 
-Release 2 uses the same night palette in Light and Dark. Every space starts in one of seven landscapes. Use **Travel** to explore and **Dim**, **Opaque** or **Translucent** to change how much scenery shows through. Reduce Motion freezes sprites.
+Release 3 gives each space a still landscape with its own colors. The first seven spaces have different scenery. A space keeps its scene when reordered on YAM builds that support `spaceSlot`. Both Light and Dark use the same palette for that scene. Reduce Motion freezes the sprites.
 
-Each agent has a cat. The stage shows up to four from the visible tab, prioritizing active agents. Test combos, forging, banners, potions, grimoire reading, footprints and meteor effects follow activity hints from YAM. Three waves culminate in the Vacuum Golem. Full gauges trigger one of twelve signature moves. Idle agents camp, requests wake their cats and a completed turn reveals treasure. Empty spaces have three companions. YAM classifies visible work locally. A missing spinner or an unfamiliar CLI can make a busy cat appear idle. No terminal text goes to the script.
+Each agent has a cat. The stage shows up to four from the visible tab, prioritizing active agents. Test combos, forging, banners, potions, grimoire reading, footprints and meteor effects follow activity hints from YAM. Three waves culminate in the Vacuum Golem. Full gauges trigger one of twelve signature moves. Idle agents camp, requests wake their cats and a completed turn reveals treasure. Cats leave the stage when you switch to a tab without agents. YAM classifies visible work locally. A missing spinner or an unfamiliar CLI can make a busy cat appear idle. No terminal text goes to the script.
 
 The publisher’s Ed25519 public key is `nwOjE2tqAR0YI2xePJAFuPpN3M3Rupn+JSjkxrzfL5k=`. The YAM app pins this key. The theme only has access to the drawing language and a small set of workspace events.
 

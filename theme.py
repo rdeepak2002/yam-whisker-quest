@@ -1,17 +1,19 @@
-"""Whisker Quest. Each working agent travels with a cat."""
-from yam_theme import scene, sheet, remember, recall, seed
+"""Whisker Quest. Each agent pane has a cat. Only working cats fight."""
+from yam_theme import scene, sheet, seed
 
 cats = ["mochi", "tiger", "earl", "butter", "hazel", "shadow",
         "sakura", "pumpkin", "pudding", "pepper", "biscuit", "nori"]
 places = ["dawn-flowers", "lakeside-town", "mage-library", "autumn-road",
           "snow-north", "meteor-night", "night"]
-names = ["Dawn Meadow", "Lakeside", "Mage Library", "Amber Road",
-         "Frost Ridge", "Meteor Hill", "Moonlit Camp"]
-
-
-moves = ["COSMIC MEOW", "TIGER CLAW", "SKY POUNCE", "HOLY PURR",
-         "ARROW RAIN", "NINE LIVES", "PETAL FLASH", "CATNIP STORM",
-         "HAIRBALL QUAKE", "THUNDERPAW", "ICE WHISKERS", "FISH TIDE"]
+# Match the chrome and tint to the scenery while keeping the same contrast in both modes.
+palettes = [
+    ["#1e152e", "#302047", "#633b69", "#ffc586"],
+    ["#0b1030", "#121a4c", "#3a3f8a", "#ffd36a"],
+    ["#1e1425", "#301d36", "#653e59", "#ffc884"],
+    ["#22121f", "#381b2b", "#75343f", "#ffb260"],
+    ["#071b2b", "#112e42", "#23546d", "#9ff5ed"],
+    ["#140f30", "#251b4a", "#483884", "#fcbfea"],
+    ["#0e132b", "#181f3f", "#313c70", "#b8dbff"]]
 impacts = [52, 60, 70, 79, 92, 102, 108, 119, 129, 138, 147, 156]
 # First frame, frame count, animation rate, sidebar caption.
 poses = {"waiting": [50, 2, 3, "needs you"], "done": [52, 8, 7, "found treasure"],
@@ -23,30 +25,18 @@ poses = {"waiting": [50, 2, 3, "needs you"], "done": [52, 8, 7, "found treasure"
 effects = {"build": [301, 3], "git": [306, 2], "install": [311, 2],
            "search": [318, 1], "delete": [313, 2], "read": [333, 2],
            "test": [315, 3], "web": [342, 2], "write": [284, 3]}
-colors = {"base": "#0b1030", "text": "#f2ecd8", "muted": "#c9c6eb",
-          "accent": "#ffd36a", "blue": "#86b4ff", "chrome": "#121a4c",
-          "selected": "#3a3f8a", "hover": "#24316b", "border": "#38407e",
-          "green": "#7fe0b8", "amber": "#ffd36a"}
-ansi = ["#0b1030", "#ff7a6b", "#8fe39b", "#ffd36a", "#86b4ff", "#c49bff",
-        "#6fe0c8", "#f2ecd8", "#6e74a8", "#ff9a8a", "#aef0b6", "#ffe39a",
-        "#a8caff", "#d8b8ff", "#95f0dc", "#fffaf0"]
 
 
 def render(state):
-    action = state.get("action")
-    place = "place-" + state["space"]
-    zone = recall(place, state.get("spaceIndex", 0) % 7)
-    if action == "travel":
-        zone = (zone + 1) % 7
-        remember(place, zone)
-    camp = recall("camp", False)
-    if action == "camp":
-        camp = not camp
-        remember("camp", camp)
-    shade = recall("shade", 0)
-    if action == "shade":
-        shade = (shade + 1) % 3
-        remember("shade", shade)
+    zone = state.get("spaceSlot", state.get("spaceIndex", 0)) % len(places)
+    palette = palettes[zone]
+    colors = {"base": palette[0], "text": "#f2ecd8", "muted": "#c9c6eb",
+              "accent": palette[3], "blue": "#a5ccff", "chrome": palette[1],
+              "selected": palette[2], "hover": palette[2], "border": palette[2],
+              "green": "#7fe0b8", "amber": "#ffd36a"}
+    ansi = [palette[0], "#ff7a6b", "#8fe39b", "#ffd36a", "#86b4ff", "#c49bff",
+            "#6fe0c8", "#f2ecd8", "#929ac9", "#ff9a8a", "#aef0b6", "#ffe39a",
+            "#a8caff", "#d8b8ff", "#95f0dc", "#fffaf0"]
 
     # Keep cards for all tabs. Only the visible party can start a battle.
     party = []
@@ -71,19 +61,13 @@ def render(state):
         for actor in group:
             if len(party) < 4:
                 party.append(actor)
-    if not party:
-        for i in range(3):
-            party.append([(zone * 3 + i) % 12, "idle", poses["idle"]])
-
-    fighting = len(working) > 0 and not camp
+    fighting = len(working) > 0
     tick = state.get("turn", 0)
     wave = (tick // 12) % 3
-    title = names[zone]
-    layers = [sheet(places[zone], tile=True, speed=-3)]
+    layers = [sheet(places[zone], tile=True)]
     if fighting:
         enemy = [1, 6, 5, 4, 3, 2, 0][zone]
         enemy = 7 if wave == 2 else (enemy + wave) % 7
-        title = title + [" · Wave 1", " · Wave 2", " · Vacuum Golem"][wave]
         monster = [0, 6, 0, 4][tick % 4]
         layers.append(sheet("monsters", enemy * 12 + monster, 2 if monster == 4 else 4,
                             x=-55, anchor=0.73, fps=6, y=5))
@@ -113,15 +97,12 @@ def render(state):
         # pixel limit even with twelve sidebar portraits and a special.
         if pose[1] == 12 and i != tick % max(1, min(4, len(working))):
             pose = [42, 8, 9]
-        if action == "travel" and job != "waiting":
-            pose = [36, 6, 8]
         layers.append(sheet(cats[member], pose[0], pose[1], anchor=anchor,
                             x=-125 if pose[0] == 64 else -32, y=6, fps=pose[2]))
         if fighting and i < len(working):
             charge = (tick + i) % 6
             layers.append(sheet("special", 4 + charge, anchor=anchor, x=-14, y=-26))
             if charge == 5:
-                title = moves[member]
                 layers.append(sheet("special", 13 + member * 2, 2, anchor=0.5, x=-78, y=-20, fps=4))
                 layers.append(sheet("special", impacts[member], 3, anchor=0.73, x=-48, y=6, fps=10))
             else:
@@ -130,12 +111,9 @@ def render(state):
                 layers.append(sheet("fx", effect[0], effect[1], anchor=0.73 if impact else anchor,
                                     x=-22 if impact else 18, y=4, fps=10 if impact else 5))
 
-    controls = [{"id": "camp", "title": "Explore" if camp else "Camp"},
-                {"id": "travel", "title": "Travel"}]
-    # Release 1 hosts can still display the stage without the backdrop API.
+    # Older YAM releases only support a stage.
     if state.get("spaceIndex") == None:
-        return scene(*layers, height=72, scale=1, colors=colors, ansi=ansi, buttons=controls, label=title)
-    controls.append({"id": "shade", "title": ["Dim", "Opaque", "Translucent"][shade]})
+        return scene(*layers, height=72, scale=1, colors=colors, ansi=ansi)
     return scene(*layers, height=72, scale=1, appearance="dark", colors=colors,
-                 wallpaper=sheet("wall-" + places[zone]), opacity=[0.77, 0.9, 1][shade],
-                 monospace="Menlo", badges=badges, ansi=ansi, buttons=controls, label=title)
+                 wallpaper=sheet("wall-" + places[zone]), opacity=0.77,
+                 monospace="Menlo", badges=badges, ansi=ansi)
