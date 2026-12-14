@@ -1,0 +1,73 @@
+// Convert the project's original layered glyphs to flat transparent frames.
+// Run with the herdr-whisker-quest checkout as the first argument.
+import AppKit
+import CoreText
+
+let root = URL(fileURLWithPath: CommandLine.arguments[1]).appendingPathComponent("mods/wq-party")
+let output = URL(fileURLWithPath: ".build/art")
+try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+
+struct Font: Decodable {
+    var base, layerBase, stride: Int
+    var colors: [String]
+    var used: [String: String]
+    var adv: [[Int]]
+}
+
+func bitmap(_ w: Int, _ h: Int) -> CGContext {
+    let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    ctx.setShouldAntialias(false)
+    ctx.interpolationQuality = .none
+    return ctx
+}
+
+func export(_ bitmap: CGContext, name: String, width: Int, height: Int, count: Int) throws {
+    let data = Data(bytes: bitmap.data!, count: bitmap.bytesPerRow * bitmap.height)
+    try data.write(to: output.appendingPathComponent("\(name)-\(width)-\(height)-\(count).rgba"))
+    let preview = NSBitmapImageRep(cgImage: bitmap.makeImage()!)
+    try preview.representation(using: .png, properties: [:])!.write(to: output.appendingPathComponent(name + ".png"))
+}
+
+let manifest = try String(contentsOf: root.appendingPathComponent("layers.js"), encoding: .utf8)
+let json = manifest[manifest.firstIndex(of: "{")!...manifest.lastIndex(of: "}")!]
+let layers = try JSONDecoder().decode([String: Font].self, from: Data(json.utf8))
+for (name, spec) in layers {
+    let slug = name.split(separator: " ")[1].lowercased()
+    if ["fx", "special"].contains(slug) { continue }
+    let url = root.appendingPathComponent("fonts/WhiskerDot1-\(slug).ttf")
+    let font = CTFontCreateWithGraphicsFont(CGFont(CGDataProvider(url: url as CFURL)!)!, 64, nil, nil)
+    let colors: [CGColor] = spec.colors.map { value in
+        let code = UInt32(value.dropFirst(), radix: 16)!
+        func c(_ shift: Int) -> CGFloat { CGFloat(code >> shift & 255) / 255 }
+        return CGColor(red: c(24), green: c(16), blue: c(8), alpha: c(0))
+    }
+    let count = slug == "props" ? 23 : spec.adv[0][1]
+    let width = 2 * (slug == "props" ? 40 : spec.adv[0][2])
+    let ctx = bitmap(width, count * 64)
+    for frame in 0..<count {
+        let code = String(spec.base + frame, radix: 16)
+        let mask = UInt64(spec.used[code]!, radix: 16)!
+        ctx.saveGState()
+        ctx.translateBy(x: 0, y: CGFloat((count - frame - 1) * 64))
+        for layer in colors.indices where mask & (1 << layer) != 0 {
+            let scalar = UnicodeScalar(spec.layerBase + layer * spec.stride + frame)!
+            let characters = Array(String(scalar).utf16)
+            var glyphs = [CGGlyph](repeating: 0, count: characters.count)
+            CTFontGetGlyphsForCharacters(font, characters, &glyphs, characters.count)
+            let path = CTFontCreatePathForGlyph(font, glyphs[0], nil)!
+            ctx.setFillColor(colors[layer])
+            ctx.addPath(path)
+            ctx.fillPath()
+        }
+        ctx.restoreGState()
+    }
+    try export(ctx, name: slug, width: width, height: 64, count: count)
+}
+
+for url in try FileManager.default.contentsOfDirectory(at: root.appendingPathComponent("scenes"), includingPropertiesForKeys: nil) where url.pathExtension == "png" {
+    let scene = CGImageSourceCreateImageAtIndex(CGImageSourceCreateWithURL(url as CFURL, nil)!, 0, nil)!
+    let ctx = bitmap(1024, 72)
+    ctx.draw(scene, in: CGRect(x: 0, y: 0, width: 1024, height: 72))
+    try export(ctx, name: url.deletingPathExtension().lastPathComponent, width: 1024, height: 72, count: 1)
+}
