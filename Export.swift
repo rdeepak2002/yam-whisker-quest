@@ -63,6 +63,14 @@ for (name, spec) in layers {
         ctx.restoreGState()
     }
     try export(ctx, name: slug, width: width, height: 64, count: count)
+    if !multi && slug != "monsters" {
+        // Battle strips leave room to the right for weapons and movement.
+        // Give the sidebar a square portrait centered on the cat instead.
+        let face = bitmap(56, 56)
+        let frame = CGRect(x: 10, y: 4 * 64 + 8, width: 56, height: 56)
+        face.draw(ctx.makeImage()!.cropping(to: frame)!, in: CGRect(x: 0, y: 0, width: 56, height: 56))
+        try export(face, name: "face-" + slug, width: 56, height: 56, count: 1)
+    }
 }
 
 for url in try FileManager.default.contentsOfDirectory(at: root.appendingPathComponent("scenes"), includingPropertiesForKeys: nil) where url.pathExtension == "png" {
@@ -82,3 +90,29 @@ for url in try FileManager.default.contentsOfDirectory(at: walls, includingPrope
     let name = url.deletingPathExtension().lastPathComponent.replacingOccurrences(of: "whisker-quest-", with: "wall-")
     try export(canvas, name: name, width: 448, height: 252, count: 1)
 }
+
+// Original five-by-seven lettering. Gold catches the light from left to right.
+let victory = [
+    [17,17,17,17,17,10,4], [31,4,4,4,4,4,31], [15,16,16,16,16,16,15],
+    [31,4,4,4,4,4,4], [14,17,17,17,17,17,14], [30,17,17,30,20,18,17],
+    [17,17,10,4,4,4,4], [4,4,4,4,4,0,4]
+]
+let banner = bitmap(146, 29 * 8)
+for frame in 0..<8 {
+    for border in [2, 0] {
+        for (letter, rows) in victory.enumerated() {
+            for (row, bits) in rows.enumerated() {
+                let gold: CGFloat = row < 3 ? 0.94 : 0.69
+                let fill = CGColor(red: 1, green: gold, blue: 0.28, alpha: 1)
+                let edge = CGColor(red: 0.13, green: 0.06, blue: 0.21, alpha: 1)
+                banner.setFillColor(border == 2 ? edge : (frame == letter ? .white : fill))
+                for col in 0..<5 where bits & (16 >> col) != 0 {
+                    banner.fill(CGRect(x: 4 + letter * 18 + col * 3 - border,
+                                       y: (7 - frame) * 29 + 4 + (6-row) * 3 - border,
+                                       width: 3 + border * 2, height: 3 + border * 2))
+                }
+            }
+        }
+    }
+}
+try export(banner, name: "victory", width: 146, height: 29, count: 8)

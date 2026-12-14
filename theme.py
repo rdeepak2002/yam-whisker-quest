@@ -1,5 +1,5 @@
 """Whisker Quest. Each agent pane has a cat. Only working cats fight."""
-from yam_theme import scene, sheet, seed
+from yam_theme import Sprite, layer, scene, sheet, seed
 
 cats = ["mochi", "tiger", "earl", "butter", "hazel", "shadow",
         "sakura", "pumpkin", "pudding", "pepper", "biscuit", "nori"]
@@ -43,6 +43,7 @@ def render(state):
     badges = []
     working = []
     rest = []
+    complete = False
     for agent in state["agents"]:
         member = seed(agent["id"]) % len(cats)
         job = agent.get("activity", "idle")
@@ -51,10 +52,12 @@ def render(state):
         pose = poses.get(job, [10, 12, 10, "casts a spell"])
         if len(badges) < 12:
             badges.append({"id": agent["id"], "title": cats[member] + " " + pose[3],
-                           "icon": sheet(cats[member], 4)})
+                           "icon": sheet("face-" + cats[member])})
         if agent.get("tab", state["tab"]) == state["tab"]:
             if job == "idle" or job == "waiting" or job == "done":
                 rest.append([member, job, pose])
+                if job == "done":
+                    complete = True
             else:
                 working.append([member, job, pose])
     for group in [working, rest]:
@@ -62,7 +65,9 @@ def render(state):
             if len(party) < 4:
                 party.append(actor)
     fighting = len(working) > 0
-    tick = state.get("turn", 0)
+    tick = state.get("turn", 0) % 38
+    victory = (complete and not fighting) or (fighting and tick >= 36)
+    fighting = fighting and not victory
     wave = (tick // 12) % 3
     layers = [sheet(places[zone], tile=True)]
     if fighting:
@@ -70,8 +75,11 @@ def render(state):
         enemy = 7 if wave == 2 else (enemy + wave) % 7
         monster = [0, 6, 0, 4][tick % 4]
         layers.append(sheet("monsters", enemy * 12 + monster, 2 if monster == 4 else 4,
-                            x=-55, anchor=0.73, fps=6, y=5))
-        layers.append(sheet("fx", 268 + 10 - tick % 12 * 10 // 11, anchor=0.73, x=-30, y=-25))
+                            x=163, anchor=0.5, fps=6, y=6))
+        layers.append(sheet("fx", 268 + 10 - tick % 12 * 10 // 11, anchor=0.5, x=184, y=0))
+    elif victory:
+        layers.append(sheet("victory", 0, 8, anchor=0.5, x=-73, y=2, fps=8, bob=2, period=1.6))
+        layers.append(sheet("props", 17, 4, anchor=0.5, x=-31, y=7, fps=6))
     else:
         layers.append(sheet("props", 12, anchor=0.24, x=-31, y=6))
         layers.append(sheet("props", 8 if zone < 5 else 0, 4, x=-26, anchor=0.5, fps=6, y=6))
@@ -82,34 +90,76 @@ def render(state):
         member = party[i][0]
         job = party[i][1]
         pose = party[i][2]
-        anchor = 0.5 + (i - (len(party) - 1) / 2) * 0.095
+        # Keep projectiles, charge meters and the receiving hit aligned at
+        # every window width. The background alone spans the entire stage.
+        x = (i * 2 - len(party) + 1) * 46
         if fighting:
-            anchor = anchor - 0.08
+            x = x - 90
         else:
-            anchor = anchor - 0.08 if i < len(party) / 2 else anchor + 0.08
-            if job != "waiting" and job != "done":
+            x = x - 112 if i < len(party) / 2 else x + 112
+            if victory and job != "waiting":
+                pose = poses["done"]
+            elif job != "waiting" and job != "done":
                 pose = [[22, 6, 4], [60, 4, 5], [64, 4, 5], [0, 4, 3]][i]
                 if zone == 1 and i == 0:
-                    layers.append(sheet("fx", 344, 4, anchor=anchor, x=12, y=6))
-        if job == "done":
-            layers.append(sheet("props", 17, 4, anchor=anchor, x=15, y=6))
-        # Stagger a full party's combo. Keep the signed frame under YAM's
-        # pixel limit even with twelve sidebar portraits and a special.
-        if pose[1] == 12 and i != tick % max(1, min(4, len(working))):
-            pose = [42, 8, 9]
-        layers.append(sheet(cats[member], pose[0], pose[1], anchor=anchor,
-                            x=-125 if pose[0] == 64 else -32, y=6, fps=pose[2]))
+                    layers.append(sheet("fx", 344, 4, anchor=0.5, x=x+12, y=6))
+        # Stagger big combos so the other cats can settle into a guard.
+        attacker = tick % max(1, min(4, len(working)))
+        if pose[1] >= 10 and i != attacker:
+            pose = [42, 6, 9]
+        offset = 125 if pose[0] == 64 else 32
+        layers.append(sheet(cats[member], pose[0], pose[1], anchor=0.5,
+                            x=x-offset, y=6, fps=pose[2]))
         if fighting and i < len(working):
             charge = (tick + i) % 6
-            layers.append(sheet("special", 4 + charge, anchor=anchor, x=-14, y=-26))
+            layers.append(sheet("special", 4 + charge, anchor=0.5, x=x-14, y=1))
             if charge == 5:
-                layers.append(sheet("special", 13 + member * 2, 2, anchor=0.5, x=-78, y=-20, fps=4))
-                layers.append(sheet("special", impacts[member], 3, anchor=0.73, x=-48, y=6, fps=10))
+                layers.append(sheet("special", 13 + member * 2, 2, anchor=0.5, x=-77, y=1, fps=4))
+                layers.append(sheet("special", impacts[member], 3, anchor=0.5, x=166, y=6, fps=10))
             else:
                 effect = effects.get(job, [293, 2])
                 impact = job == "delete" or job == "test"
-                layers.append(sheet("fx", effect[0], effect[1], anchor=0.73 if impact else anchor,
-                                    x=-22 if impact else 18, y=4, fps=10 if impact else 5))
+                layers.append(sheet("fx", effect[0], effect[1], anchor=0.5,
+                                    x=192 if impact else x+18, y=4, fps=10 if impact else 5))
+    if fighting:
+        # A hit, a projectile, then a counter. Every sixth beat is a special.
+        count = min(4, len(working))
+        special = tick % 6 >= 6 - count
+        counter = tick % 3 == 2 and not special
+        if special:
+            caster = 5 - tick % 6
+            shooter = (caster * 2 - len(party) + 1) * 46 - 90
+            element = party[caster][0]
+        else:
+            shooter = (attacker * 2 - len(party) + 1) * 46 - 90
+            element = party[attacker][0]
+        if counter:
+            layers.append(sheet("fx", 180, 4, anchor=0.5, x=shooter-22, y=-4, fps=5))
+        elif tick % 3 == 0 and not special:
+            layers.append(sheet("fx", 196, 4, anchor=0.5, x=249, y=2, fps=5))
+        else:
+            layers.append(sheet("fx", 184, 4, anchor=0.5, x=249, y=2, fps=6))
+        if counter or special or tick % 3 == 1:
+            tint = ["#85ecff", "#ffb56e", "#ccadff", "#ffe881", "#89ffc2", "#f68aff"]
+            glow = "#ff755c" if counter else tint[element % 6]
+            length = 183 - shooter
+            frames = []
+            for f in range(6):
+                bolt = Sprite(length, 16)
+                tip = (f + 1) * length // 6
+                tail = max(0, tip - 48)
+                if special:
+                    tip = min(length, tip * 2)
+                    tail = max(0, (f - 3) * length // 3)
+                a = length - tip if counter else tail
+                span = tip - tail
+                radius = 5 if special else 3
+                bolt.rect(a, 8-radius, span, radius*2, glow)
+                bolt.rect(a, 7, span, 2, "#fff8dd")
+                bolt.rect(a+span//2, 0, 2, 16, glow)
+                bolt.rect(a+span//2-4, 6, 10, 4, "#ffffff")
+                frames.append(bolt)
+            layers.append(layer(*frames, x=shooter+25, anchor=0.5, y=34, fps=8))
 
     # Older YAM releases only support a stage.
     if state.get("spaceIndex") == None:
