@@ -34,7 +34,6 @@ let json = manifest[manifest.firstIndex(of: "{")!...manifest.lastIndex(of: "}")!
 let layers = try JSONDecoder().decode([String: Font].self, from: Data(json.utf8))
 for (name, spec) in layers {
     let slug = name.split(separator: " ")[1].lowercased()
-    if ["fx", "special"].contains(slug) { continue }
     let url = root.appendingPathComponent("fonts/WhiskerDot1-\(slug).ttf")
     let font = CTFontCreateWithGraphicsFont(CGFont(CGDataProvider(url: url as CFURL)!)!, 64, nil, nil)
     let colors: [CGColor] = spec.colors.map { value in
@@ -42,8 +41,9 @@ for (name, spec) in layers {
         func c(_ shift: Int) -> CGFloat { CGFloat(code >> shift & 255) / 255 }
         return CGColor(red: c(24), green: c(16), blue: c(8), alpha: c(0))
     }
-    let count = slug == "props" ? 23 : spec.adv[0][1]
-    let width = 2 * (slug == "props" ? 40 : spec.adv[0][2])
+    let multi = ["props", "fx", "special"].contains(slug)
+    let count = multi ? spec.used.count : spec.adv[0][1]
+    let width = 2 * (multi ? spec.adv.map { $0[2] }.max()! : spec.adv[0][2])
     let ctx = bitmap(width, count * 64)
     for frame in 0..<count {
         let code = String(spec.base + frame, radix: 16)
@@ -70,4 +70,15 @@ for url in try FileManager.default.contentsOfDirectory(at: root.appendingPathCom
     let ctx = bitmap(1024, 72)
     ctx.draw(scene, in: CGRect(x: 0, y: 0, width: 1024, height: 72))
     try export(ctx, name: url.deletingPathExtension().lastPathComponent, width: 1024, height: 72, count: 1)
+}
+
+let walls = URL(fileURLWithPath: CommandLine.arguments[1]).appendingPathComponent("backgrounds")
+for url in try FileManager.default.contentsOfDirectory(at: walls, includingPropertiesForKeys: nil)
+    where url.pathExtension == "png" && url.lastPathComponent.hasPrefix("whisker-quest-") {
+    guard let src = CGImageSourceCreateWithURL(url as CFURL, nil),
+          let image = CGImageSourceCreateImageAtIndex(src, 0, nil) else { continue }
+    let canvas = bitmap(448, 252)
+    canvas.draw(image, in: CGRect(x: 0, y: 0, width: 448, height: 252))
+    let name = url.deletingPathExtension().lastPathComponent.replacingOccurrences(of: "whisker-quest-", with: "wall-")
+    try export(canvas, name: name, width: 448, height: 252, count: 1)
 }

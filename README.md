@@ -6,9 +6,11 @@ A party of pixel cats travels with your workspace. Your agents write, cast spell
 
 ## Install
 
-Choose **Settings → Appearance → Whisker Quest** in [YAM](https://github.com/rdeepak2002/yam). The bundled version works offline. YAM checks the signed package on this repository’s main branch when the theme starts. Choose **Off** to return to the base palette.
+Choose **Settings → Appearance → Custom → Whisker Quest** in [YAM](https://github.com/rdeepak2002/yam). The bundled version works offline. Click **Update** to check GitHub. **Auto-update on launch** is off until you enable it. Choose IntelliJ or VS Code to pause your custom theme. Select Custom to bring it back.
 
-The first five agents in the active space get cats. Empty spaces have three adventurers of their own. Each space starts in a landscape based on its ID. Reduce Motion freezes the sprites without disabling the controls.
+Release 2 uses the same night palette in Light and Dark. Every space starts in one of seven landscapes. Use **Travel** to explore and **Dim**, **Opaque** or **Translucent** to change how much scenery shows through. Reduce Motion freezes sprites.
+
+Each agent has a cat. The stage shows up to four from the visible tab, prioritizing active agents. Test combos, forging, banners, potions, grimoire reading, footprints and meteor effects follow activity hints from YAM. Three waves culminate in the Vacuum Golem. Full gauges trigger one of twelve signature moves. Idle agents camp, requests wake their cats and a completed turn reveals treasure. Empty spaces have three companions. YAM classifies visible work locally. A missing spinner or an unfamiliar CLI can make a busy cat appear idle. No terminal text goes to the script.
 
 The publisher’s Ed25519 public key is `nwOjE2tqAR0YI2xePJAFuPpN3M3Rupn+JSjkxrzfL5k=`. The YAM app pins this key. The theme only has access to the drawing language and a small set of workspace events.
 
@@ -21,7 +23,7 @@ xcrun swift Export.swift ../herdr-whisker-quest
 python3 pack.py owner/repository 1
 ```
 
-The exporter converts layered glyph outlines and backgrounds to premultiplied RGBA strips. The packer compresses each strip and signs the manifest, source and artwork. It creates a new private key per repository in `~/Library/Application Support/YAM Theme Publisher`. Keep this folder private and back it up. Publish only the public key and the signed `theme.yam`. Increase the integer release on each update. Test the package through **Choose Theme…** in YAM. Verify the publisher key there before following a new source.
+The exporter converts layered glyph outlines and backgrounds to premultiplied RGBA strips. The packer compresses each strip and signs the manifest, source and artwork. It creates a new private key per repository in `~/Library/Application Support/YAM Theme Publisher`. Keep this folder private and back it up. Publish only the public key and the signed `theme.yam`. Increase the integer release on each update. Test the package through **Add from GitHub…** in YAM. Verify the publisher key there before following a new source.
 
 ## Credits
 
