@@ -63,6 +63,13 @@ def render(state):
                 face = poses.get(task, [6, 4, 6, "is thinking"])
                 badges.append({"id": agent["id"], "title": cat + " " + face[3],
                                "icon": sheet("avatar-" + cat, face[0], min(6, face[1]), fps=min(8, face[2]))})
+    # The host plans the entire fight from the original Herdr timeline.
+    # Keep the compact stage below for hosts without that renderer.
+    if modern and state.get("questStage", False):
+        return scene(sheet(places[zone], tile=True), height=72, scale=1, placement="panels",
+                     appearance="dark", colors=colors, wallpaper=sheet("wall-" + places[zone]),
+                     opacity=0.77, font="Galmuri9", monospace="Menlo", badges=badges,
+                     space_badges=zones, ansi=ansi)
     for agent in state["agents"]:
         member = seed(agent["id"]) % len(cats)
         job = agent.get("activity", "idle")

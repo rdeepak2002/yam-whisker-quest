@@ -42,16 +42,19 @@ for (name, spec) in layers {
         return CGColor(red: c(24), green: c(16), blue: c(8), alpha: c(0))
     }
     let multi = ["props", "fx", "special"].contains(slug)
-    let count = multi ? spec.used.count : spec.adv[0][1]
+    // The extra battle poses and per-character projectiles live above the
+    // unused solo range. Pack them immediately after the regular poses.
+    let glyphs = spec.adv.filter { $0[0] != spec.base + 0x400 }.flatMap { Array($0[0]..<($0[0] + $0[1])) }
+    let count = glyphs.count
     let width = 2 * (multi ? spec.adv.map { $0[2] }.max()! : spec.adv[0][2])
     let ctx = bitmap(width, count * 64)
     for frame in 0..<count {
-        let code = String(spec.base + frame, radix: 16)
+        let code = String(glyphs[frame], radix: 16)
         let mask = UInt64(spec.used[code]!, radix: 16)!
         ctx.saveGState()
         ctx.translateBy(x: 0, y: CGFloat((count - frame - 1) * 64))
         for layer in colors.indices where mask & (1 << layer) != 0 {
-            let scalar = UnicodeScalar(spec.layerBase + layer * spec.stride + frame)!
+            let scalar = UnicodeScalar(spec.layerBase + layer * spec.stride + glyphs[frame] - spec.base)!
             let characters = Array(String(scalar).utf16)
             var glyphs = [CGGlyph](repeating: 0, count: characters.count)
             CTFontGetGlyphsForCharacters(font, characters, &glyphs, characters.count)

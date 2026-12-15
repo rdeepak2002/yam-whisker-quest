@@ -1,12 +1,12 @@
 # Whisker Quest for YAM
 
-Each agent panel has a pixel cat. When the agent works, its cat fights. Switch spaces to change the landscape. Release 6 separates the animated victory banner from the treasure chest. Release 5 adds the seven original Herdr space pictures, Galmuri9 labels and animated agent portraits. The battle stays below the tabs and scales across the panel area. Older hosts retain the static portraits.
+Each agent panel has a pixel cat. When the agent works, its cat fights. Switch spaces to change the landscape. Release 7 includes the complete Herdr attack poses and effect glyphs. Updated YAM hosts play the original 90 ms battle timeline with hit-based HP, individual special gauges, two waves and a boss. Older hosts use the compatibility animation. Release 6 separates the animated victory banner from the treasure chest. Release 5 adds the seven original Herdr space pictures, Galmuri9 labels and animated agent portraits. The battle stays below the tabs and scales across the panel area. Older hosts retain the static portraits.
 
 ![A campfire on Frost Ridge](camp.png)
 
 ## Install
 
-Choose **Settings → Appearance → Custom → Whisker Quest** in [YAM](https://github.com/rdeepak2002/yam). The bundled version works offline. Click **Update** to check GitHub. **Auto-update on launch** is off until you enable it. Choose IntelliJ or VS Code to pause your custom theme. Select Custom to bring it back.
+Choose **Settings → Appearance → Custom → Whisker Quest** in [YAM](https://rdeepak2002.github.io/yam/). The bundled version works offline. Click **Update** to check GitHub. **Auto-update on launch** is off until you enable it. Choose IntelliJ or VS Code to pause your custom theme. Select Custom to bring it back.
 
 Release 4 gives each space a still landscape with its own colors. The first seven spaces have different scenery. A space keeps its scene when reordered on YAM builds that support `spaceSlot`. Both Light and Dark use the same palette for that scene. Reduce Motion freezes the sprites.
 
