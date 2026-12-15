@@ -70,7 +70,32 @@ for (name, spec) in layers {
         let frame = CGRect(x: 10, y: 4 * 64 + 8, width: 56, height: 56)
         face.draw(ctx.makeImage()!.cropping(to: frame)!, in: CGRect(x: 0, y: 0, width: 56, height: 56))
         try export(face, name: "face-" + slug, width: 56, height: 56, count: 1)
+        // Keep indices aligned with the stage, including the poses that move.
+        // Center the opaque character for each frame so a lunge stays visible.
+        let strip = bitmap(36, count * 36)
+        let source = ctx.makeImage()!
+        let bytes = ctx.data!.assumingMemoryBound(to: UInt8.self)
+        for i in 0..<count {
+            var left = width, right = 0
+            for x in 0..<width {
+                var coverage = 0
+                for y in 0..<64 where bytes[(i * 64 + y) * ctx.bytesPerRow + x * 4 + 3] > 0 { coverage += 1 }
+                if coverage >= 7 { left = min(left, x); right = max(right, x) }
+            }
+            let start = max(0, min(width - 64, (left + right) / 2 - 32))
+            let crop = CGRect(x: start, y: i * 64, width: 64, height: 64)
+            strip.draw(source.cropping(to: crop)!, in: CGRect(x: 0, y: (count - i - 1) * 36, width: 36, height: 36))
+        }
+        try export(strip, name: "avatar-" + slug, width: 36, height: 36, count: count)
     }
+}
+
+let icons = root.deletingLastPathComponent().appendingPathComponent("wq-spaces/art")
+for url in try FileManager.default.contentsOfDirectory(at: icons, includingPropertiesForKeys: nil) where url.pathExtension == "png" {
+    let src = CGImageSourceCreateWithURL(url as CFURL, nil)!
+    let canvas = bitmap(48, 48)
+    canvas.draw(CGImageSourceCreateImageAtIndex(src, 0, nil)!, in: CGRect(x: 0, y: 0, width: 48, height: 48))
+    try export(canvas, name: "zone-" + url.deletingPathExtension().lastPathComponent, width: 48, height: 48, count: 1)
 }
 
 for url in try FileManager.default.contentsOfDirectory(at: root.appendingPathComponent("scenes"), includingPropertiesForKeys: nil) where url.pathExtension == "png" {

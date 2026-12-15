@@ -1,6 +1,6 @@
 # Whisker Quest for YAM
 
-Each agent panel has a pixel cat. When the agent works, its cat fights. Switch spaces to change the landscape.
+Each agent panel has a pixel cat. When the agent works, its cat fights. Switch spaces to change the landscape. Release 5 adds the seven original Herdr space pictures, Galmuri9 labels and animated agent portraits. The battle stays below the tabs and scales across the panel area. Older hosts retain the static portraits.
 
 ![A campfire on Frost Ridge](camp.png)
 
@@ -27,4 +27,4 @@ The exporter converts layered glyph outlines and backgrounds to premultiplied RG
 
 ## Credits
 
-The twelve cats, eight monsters, props and seven locations come from the AI-generated artwork of [Herdr Whisker Quest](https://github.com/rdeepak2002/herdr-whisker-quest/blob/216da90f07e32e1be23ff99667d97b60796a3f83/NOTICE). This adaptation includes rendered pixel frames and new AI-generated theme code. The Herdr scripts and fonts stay in the original project.
+The twelve cats, eight monsters, props and seven locations come from the AI-generated artwork of [Herdr Whisker Quest](https://github.com/rdeepak2002/herdr-whisker-quest/blob/216da90f07e32e1be23ff99667d97b60796a3f83/NOTICE). This adaptation includes rendered pixel frames and new AI-generated theme code. YAM supplies Galmuri9 under the SIL Open Font License. The theme selects the face by name.
