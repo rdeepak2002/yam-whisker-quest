@@ -40,6 +40,27 @@ def render(state):
             "#6fe0c8", "#f2ecd8", "#929ac9", "#ff9a8a", "#aef0b6", "#ffe39a",
             "#a8caff", "#d8b8ff", "#95f0dc", "#fffaf0"]
 
+    appearance = "dark"
+    opacity = 0.77
+    if not state.get("dark", True):
+        appearance = "light"
+        opacity = 0.93
+        tint = [
+            ["#fff9f3", "#f9e7db", "#f4cebd", "#893659"],
+            ["#f4fbff", "#e1f1fb", "#beddff", "#294c91"],
+            ["#fff9eb", "#faebce", "#ead4ac", "#813558"],
+            ["#fff8ed", "#fce5d6", "#ffd0ab", "#932d20"],
+            ["#f3ffff", "#def5f5", "#bde6ed", "#135778"],
+            ["#fbf8ff", "#eee6fa", "#d9cbfa", "#613394"],
+            ["#f7f8ff", "#e6eaff", "#cfdafe", "#383a82"]][zone]
+        colors = {"base": tint[0], "text": "#251937", "muted": "#554560",
+                  "accent": tint[3], "blue": "#154691", "chrome": tint[1],
+                  "selected": tint[2], "hover": tint[2], "border": "#a896b2",
+                  "green": "#116047", "amber": "#83420b"}
+        ansi = ["#251937", "#982c35", "#205d38", "#85400a", "#244da1", "#783574",
+                "#145e69", "#e7dbf0", "#605171", "#b12e31", "#186a45", "#925014",
+                "#314eb0", "#863780", "#186379", tint[0]]
+
     # Keep cards for all tabs. Only the visible party can start a battle.
     party = []
     badges = []
@@ -67,8 +88,8 @@ def render(state):
     # Keep the compact stage below for hosts without that renderer.
     if modern and state.get("questStage", False):
         return scene(sheet(places[zone], tile=True), height=72, scale=1, placement="panels",
-                     appearance="dark", colors=colors, wallpaper=sheet("wall-" + places[zone]),
-                     opacity=0.77, font="Galmuri9", monospace="Menlo", badges=badges,
+                     appearance=appearance, colors=colors, wallpaper=sheet("wall-" + places[zone]),
+                     opacity=opacity, font="Galmuri9", monospace="Menlo", badges=badges,
                      space_badges=zones, ansi=ansi)
     for agent in state["agents"]:
         member = seed(agent["id"]) % len(cats)
@@ -196,12 +217,12 @@ def render(state):
                 layers.append(layer(*frames, x=shooter+25, anchor=0.5, y=34, fps=8))
 
     if modern:
-        return scene(*layers, height=72, scale=1, placement="panels", appearance="dark",
-                     colors=colors, wallpaper=sheet("wall-" + places[zone]), opacity=0.77,
+        return scene(*layers, height=72, scale=1, placement="panels", appearance=appearance,
+                     colors=colors, wallpaper=sheet("wall-" + places[zone]), opacity=opacity,
                      font="Galmuri9", monospace="Menlo", badges=badges, space_badges=zones, ansi=ansi)
     # Older YAM releases only support a stage.
     if state.get("spaceIndex") == None:
         return scene(*layers, height=72, scale=1, colors=colors, ansi=ansi)
-    return scene(*layers, height=72, scale=1, appearance="dark", colors=colors,
-                 wallpaper=sheet("wall-" + places[zone]), opacity=0.77,
+    return scene(*layers, height=72, scale=1, appearance=appearance, colors=colors,
+                 wallpaper=sheet("wall-" + places[zone]), opacity=opacity,
                  monospace="Menlo", badges=badges, ansi=ansi)
