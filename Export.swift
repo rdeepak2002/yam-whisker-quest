@@ -63,6 +63,16 @@ for (name, spec) in layers {
         ctx.restoreGState()
     }
     try export(ctx, name: slug, width: width, height: 64, count: count)
+    if slug == "props" {
+        // Reserve a separate lane for the bouncing banner above the chest.
+        let chest = bitmap(42, 44 * 4)
+        let source = ctx.makeImage()!
+        for i in 0..<4 {
+            let crop = CGRect(x: 0, y: (17 + i) * 64, width: width, height: 64)
+            chest.draw(source.cropping(to: crop)!, in: CGRect(x: 0, y: (3 - i) * 44, width: 42, height: 44))
+        }
+        try export(chest, name: "treasure", width: 42, height: 44, count: 4)
+    }
     if !multi && slug != "monsters" {
         // Battle strips leave room to the right for weapons and movement.
         // Give the sidebar a square portrait centered on the cat instead.
@@ -122,22 +132,22 @@ let victory = [
     [31,4,4,4,4,4,4], [14,17,17,17,17,17,14], [30,17,17,30,20,18,17],
     [17,17,10,4,4,4,4], [4,4,4,4,4,0,4]
 ]
-let banner = bitmap(146, 29 * 8)
+let banner = bitmap(100, 20 * 8)
 for frame in 0..<8 {
-    for border in [2, 0] {
+    for border in [1, 0] {
         for (letter, rows) in victory.enumerated() {
             for (row, bits) in rows.enumerated() {
                 let gold: CGFloat = row < 3 ? 0.94 : 0.69
                 let fill = CGColor(red: 1, green: gold, blue: 0.28, alpha: 1)
                 let edge = CGColor(red: 0.13, green: 0.06, blue: 0.21, alpha: 1)
-                banner.setFillColor(border == 2 ? edge : (frame == letter ? .white : fill))
+                banner.setFillColor(border == 1 ? edge : (frame == letter ? .white : fill))
                 for col in 0..<5 where bits & (16 >> col) != 0 {
-                    banner.fill(CGRect(x: 4 + letter * 18 + col * 3 - border,
-                                       y: (7 - frame) * 29 + 4 + (6-row) * 3 - border,
-                                       width: 3 + border * 2, height: 3 + border * 2))
+                    banner.fill(CGRect(x: 3 + letter * 12 + col * 2 - border,
+                                       y: (7 - frame) * 20 + 3 + (6-row) * 2 - border,
+                                       width: 2 + border * 2, height: 2 + border * 2))
                 }
             }
         }
     }
 }
-try export(banner, name: "victory", width: 146, height: 29, count: 8)
+try export(banner, name: "victory", width: 100, height: 20, count: 8)

@@ -100,8 +100,8 @@ def render(state):
                             x=enemy_x, anchor=right, fps=6, y=6))
         layers.append(sheet("fx", 268 + 10 - tick % 12 * 10 // 11, anchor=right, x=enemy_x+21, y=0))
     elif victory:
-        layers.append(sheet("victory", 0, 8, anchor=0.5, x=-73, y=2, fps=8, bob=2, period=1.6))
-        layers.append(sheet("props", 17, 4, anchor=0.5, x=-31, y=7, fps=6))
+        layers.append(sheet("victory", 0, 8, anchor=0.5, x=-50, y=3, fps=8, bob=2, period=1.6))
+        layers.append(sheet("treasure", 0, 4, anchor=0.5, x=-21, y=27, fps=6))
     else:
         layers.append(sheet("props", 12, anchor=0.24, x=-31, y=6))
         layers.append(sheet("props", 8 if zone < 5 else 0, 4, x=-26, anchor=0.5, fps=6, y=6))

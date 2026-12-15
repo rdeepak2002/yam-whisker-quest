@@ -1,6 +1,6 @@
 # Whisker Quest for YAM
 
-Each agent panel has a pixel cat. When the agent works, its cat fights. Switch spaces to change the landscape. Release 5 adds the seven original Herdr space pictures, Galmuri9 labels and animated agent portraits. The battle stays below the tabs and scales across the panel area. Older hosts retain the static portraits.
+Each agent panel has a pixel cat. When the agent works, its cat fights. Switch spaces to change the landscape. Release 6 separates the animated victory banner from the treasure chest. Release 5 adds the seven original Herdr space pictures, Galmuri9 labels and animated agent portraits. The battle stays below the tabs and scales across the panel area. Older hosts retain the static portraits.
 
 ![A campfire on Frost Ridge](camp.png)
 
